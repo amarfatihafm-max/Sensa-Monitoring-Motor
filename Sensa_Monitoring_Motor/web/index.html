@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sensa · Monitoring Motor</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true">∿</span><strong>Sensa</strong></a>
+    <p class="brand-caption">MAINTENANCE UTILITY</p>
+    <nav aria-label="Halaman HMI">
+      <a href="#overview" aria-current="page">Overview</a>
+      <a href="#detail">Detail peralatan</a>
+      <a href="#alarms">Alarm / Event</a>
+      <a href="#history">Tren historis</a>
+    </nav>
+    <div class="device"><strong>Aset MTR-01</strong><p id="device-source">Trainer motor DC</p></div>
+  </aside>
+  <div class="workspace">
+    <header class="top"><div>Monitoring motor <span>/</span> <strong id="breadcrumb">Overview</strong></div><strong class="tag" id="source-tag">MENUNGGU</strong></header>
+    <main>
+      <div id="api-error" role="alert" hidden></div>
+      <div class="heading"><div><h1 id="page-title">Overview motor</h1><p id="page-description">Pantau pembacaan, koneksi, dan kondisi aset.</p></div><span class="tag" id="link-state">Menunggu backend</span></div>
+      <div id="alarm-banner" class="banner" role="status"><strong id="alarm-label">SENSA</strong><span id="alarm-message">Menghubungkan ke backend lokal.</span></div>
+
+      <section id="overview" class="screen" aria-labelledby="page-title">
+        <div class="metrics">
+          <article class="metric t"><header>Suhu permukaan <b>T</b></header><p><output id="temp">—</output><span>°C</span></p><small id="temp-source">—</small></article>
+          <article class="metric x"><header>Getaran RMS <b>V</b></header><p><output id="rms">—</output><span>m/s²</span></p><small id="rms-source">—</small></article>
+          <article class="metric y"><header>Kecepatan <b>R</b></header><p><output id="rpm">—</output><span>RPM</span></p><small id="rpm-source">—</small></article>
+          <article class="metric z"><header>Alarm aktif <b>A</b></header><p><output id="active-count">—</output></p><small><a href="#alarms">Lihat Alarm / Event</a></small></article>
+        </div>
+        <div class="monitor dual">
+          <section class="panel plot">
+            <header><div><h2>Akselerasi X, Y, Z</h2><p id="chart-source">10 detik terakhir</p></div></header>
+            <canvas id="live-chart" class="live-plot" role="img" aria-label="Grafik akselerasi dalam meter per detik kuadrat"></canvas>
+            <div class="legend"><span class="x">Sumbu X</span><span class="y">Sumbu Y</span><span class="z">Sumbu Z</span><p>Pembacaan sumbu mencakup gravitasi.</p></div>
+          </section>
+          <section class="panel">
+            <h2>Status perangkat</h2><p>Trainer motor DC · MTR-01</p>
+            <p id="overview-state">Menunggu pembacaan pertama.</p><p id="serial-diagnostic" class="status-note" hidden></p>
+            <p class="status-note">Data terakhir <strong id="last-sample">—</strong></p>
+            <p class="status-note"><a href="#detail">Lihat detail peralatan</a></p>
+          </section>
+        </div>
+        <section id="scenario-panel" class="panel scenario" hidden>
+          <div><h2>Skenario demo</h2><p>Coba kondisi abnormal atau putuskan koneksi simulator. Pilih Normal untuk memulihkan koneksi dan pembacaan.</p></div>
+          <div><label for="scenario">Kondisi simulator</label><select id="scenario">
+            <option value="normal">Normal</option><option value="warm">Peringatan suhu</option><option value="hot">Suhu tinggi</option>
+            <option value="vibration">Getaran tinggi</option><option value="slow">RPM rendah</option>
+            <option value="offline">Putus koneksi</option>
+          </select></div>
+        </section>
+      </section>
+
+      <section id="detail" class="screen" hidden aria-labelledby="page-title">
+        <section class="panel"><h2>Motor DC / MTR-01</h2><p>Trainer untuk demo pemantauan suhu, getaran, dan kecepatan.</p>
+          <dl class="device-list"><div><dt>Mode</dt><dd id="detail-mode">—</dd></div><div><dt>Konteks operasi</dt><dd id="detail-operation">—</dd></div><div><dt>Data terakhir</dt><dd id="detail-last">—</dd></div></dl>
+        </section>
+        <section class="panel"><h2>Parameter dan sumber data</h2>
+          <div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Sumber</th><th>Nilai terbaru</th></tr></thead><tbody>
+            <tr><td>Akselerasi X / Y / Z</td><td id="acc-detail-source">—</td><td id="detail-acc">—</td></tr>
+            <tr><td>Suhu permukaan</td><td id="temp-detail-source">—</td><td id="detail-temp">—</td></tr>
+            <tr><td>Getaran RMS</td><td id="rms-detail-source">—</td><td id="detail-rms">—</td></tr>
+            <tr><td>Kecepatan putar</td><td id="rpm-detail-source">—</td><td id="detail-rpm">—</td></tr>
+          </tbody></table></div>
+        </section>
+      </section>
+
+      <section id="alarms" class="screen" hidden aria-labelledby="page-title">
+        <section class="panel"><h2>Log peristiwa</h2><p>Akui alarm mencatat bahwa operator sudah melihatnya. Alarm tetap aktif sampai pembacaan kembali ke kondisi normal atau tingkatnya berubah.</p>
+          <div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Peristiwa</th><th>Tingkat</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="events"></tbody></table></div>
+        </section>
+        <section class="panel"><h2>Ambang alarm demonstrasi</h2><p>Ambang demonstrasi untuk kondisi motor berjalan. Nilai ini belum divalidasi pada motor fisik.</p>
+          <div class="table-wrap"><table><thead><tr><th>Aturan</th><th>Warning</th><th>Critical</th></tr></thead><tbody id="rules"></tbody></table></div>
+        </section>
+      </section>
+
+      <section id="history" class="screen" hidden aria-labelledby="page-title">
+        <section class="panel filter">
+          <div><label for="minutes">Rentang tren</label><select id="minutes"><option value="5">5 menit</option><option value="15">15 menit</option><option value="30">30 menit</option></select></div>
+          <p id="history-context">Menunggu rekaman SQLite.</p>
+        </section>
+        <section class="panel"><h2>Tren suhu</h2><p>Suhu permukaan · °C</p><canvas id="history-temp" class="history-chart" role="img" aria-label="Tren historis suhu"></canvas></section>
+        <section class="panel"><h2>Tren getaran</h2><p>Getaran RMS · m/s²</p><canvas id="history-rms" class="history-chart" role="img" aria-label="Tren historis getaran"></canvas></section>
+        <section class="panel"><h2>Tren kecepatan</h2><p>Kecepatan putar · RPM</p><canvas id="history-rpm" class="history-chart" role="img" aria-label="Tren historis RPM"></canvas></section>
+      </section>
+
+      <footer class="bottom"><span>Sensa / Backend lokal</span><span id="footer-source">SQLite</span></footer>
+    </main>
+  </div>
+</div>
+</body>
+</html>
